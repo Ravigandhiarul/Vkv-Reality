@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VKV Realty – Project Progress Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C8975A;
+    --gold-light: #E8B87A;
+    --deep: #0D1117;
+    --surface: #141B24;
+    --surface2: #1C2533;
+    --surface3: #243040;
+    --border: rgba(200,151,90,0.18);
+    --text: #E8E2D9;
+    --muted: #8A8F9A;
+    --green: #4CAF7D;
+    --blue: #4A8FD4;
+    --orange: #E87A45;
+    --red: #E84545;
+    --purple: #8B6FD4;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--deep);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 10% 0%, rgba(200,151,90,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(74,143,212,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 1300px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* HEADER */
+  header {
+    padding: 48px 0 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+  .logo-area { display: flex; align-items: center; gap: 16px; }
+  .logo-emblem {
+    width: 54px; height: 54px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 900;
+    color: var(--deep);
+    box-shadow: 0 4px 20px rgba(200,151,90,0.3);
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700;
+    background: linear-gradient(90deg, var(--gold-light), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+  .brand-sub { font-size: 12px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 3px; }
+  .header-meta { text-align: right; }
+  .header-meta .date { font-size: 13px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .header-meta .subtitle { font-size: 15px; color: var(--text); font-weight: 500; margin-top: 4px; }
+
+  /* KPI CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+  .kpi-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+  .kpi-card.gold::before { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.blue::before { background: var(--blue); }
+  .kpi-card.orange::before { background: var(--orange); }
+  .kpi-card.purple::before { background: var(--purple); }
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .kpi-value { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 700; line-height: 1; }
+  .kpi-card.gold .kpi-value { color: var(--gold-light); }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-card.blue .kpi-value { color: var(--blue); }
+  .kpi-card.orange .kpi-value { color: var(--orange); }
+  .kpi-card.purple .kpi-value { color: var(--purple); }
+  .kpi-desc { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+
+  /* FILTER BAR */
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; align-items: center; }
+  .filter-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-right: 4px; }
+  .filter-btn {
+    padding: 7px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .filter-btn.active { background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-color: transparent; color: var(--deep); font-weight: 600; }
+
+  /* LAYOUT */
+  .main-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+  @media (max-width: 960px) { .main-layout { grid-template-columns: 1fr; } }
+
+  /* TIMELINE */
+  .timeline-section { }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--text);
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: var(--border);
+  }
+
+  .month-group { margin-bottom: 32px; }
+  .month-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .month-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    padding: 5px 14px;
+    border-radius: 100px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .month-line { flex: 1; height: 1px; background: var(--border); }
+  .month-count {
+    font-size: 11px; color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .timeline-entries { display: flex; flex-direction: column; gap: 10px; }
+
+  .entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex; gap: 16px; align-items: flex-start;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .entry:hover {
+    border-color: rgba(200,151,90,0.4);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    transform: translateX(3px);
+  }
+  .entry-left { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+  .entry-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    text-align: center; line-height: 1.3;
+  }
+  .entry-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .entry-content { flex: 1; min-width: 0; }
+  .entry-title { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.4; margin-bottom: 4px; }
+  .entry-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .entry-tag {
+    display: inline-block; margin-top: 8px;
+    font-size: 10px; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px; border-radius: 100px;
+  }
+
+  /* Category colors */
+  .cat-setup .entry-dot { background: rgba(74,143,212,0.15); color: var(--blue); }
+  .cat-setup .entry-tag { background: rgba(74,143,212,0.15); color: var(--blue); }
+  .cat-ads .entry-dot { background: rgba(200,151,90,0.15); color: var(--gold); }
+  .cat-ads .entry-tag { background: rgba(200,151,90,0.15); color: var(--gold); }
+  .cat-crm .entry-dot { background: rgba(139,111,212,0.15); color: var(--purple); }
+  .cat-crm .entry-tag { background: rgba(139,111,212,0.15); color: var(--purple); }
+  .cat-website .entry-dot { background: rgba(76,175,125,0.15); color: var(--green); }
+  .cat-website .entry-tag { background: rgba(76,175,125,0.15); color: var(--green); }
+  .cat-content .entry-dot { background: rgba(232,122,69,0.15); color: var(--orange); }
+  .cat-content .entry-tag { background: rgba(232,122,69,0.15); color: var(--orange); }
+  .cat-leads .entry-dot { background: rgba(76,175,125,0.15); color: var(--green); }
+  .cat-leads .entry-tag { background: rgba(76,175,125,0.15); color: var(--green); }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+  .side-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    overflow: hidden;
+  }
+  .side-card-title {
+    font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--muted); margin-bottom: 16px;
+  }
+
+  /* Projects */
+  .project-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .project-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .project-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .project-loc { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .project-price { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--gold); margin-bottom: 8px; }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+    padding: 3px 10px; border-radius: 100px;
+  }
+  .status-badge.active { background: rgba(76,175,125,0.15); color: var(--green); }
+  .status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Team */
+  .team-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .team-row:last-child { border-bottom: none; }
+  .team-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .team-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .team-role { font-size: 11px; color: var(--muted); }
+
+  /* Leads chart */
+  .leads-bar-wrap { margin-top: 4px; }
+  .leads-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .leads-bar-label { font-size: 12px; color: var(--muted); width: 90px; flex-shrink: 0; }
+  .leads-bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 100px; overflow: hidden; }
+  .leads-bar-fill { height: 100%; border-radius: 100px; }
+  .leads-bar-val { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); width: 30px; text-align: right; flex-shrink: 0; }
+
+  /* Budget */
+  .budget-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .budget-item:last-child { border-bottom: none; }
+  .budget-key { font-size: 12px; color: var(--muted); }
+  .budget-val { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--gold); font-weight: 500; }
+
+  /* Status list */
+  .status-list-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .status-list-item:last-child { border-bottom: none; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .status-dot.done { background: var(--green); }
+  .status-dot.pending { background: var(--orange); }
+  .status-dot.hold { background: var(--red); }
+  .status-text { font-size: 12px; color: var(--text); line-height: 1.4; }
+  .status-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* LEGEND */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .entry { flex-direction: column; gap: 10px; }
+    .entry-left { flex-direction: row; align-items: center; }
+    header { padding: 32px 0 24px; }
+  }
+
+  /* Animation */
+  .entry { animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .month-group .entry:nth-child(1) { animation-delay: 0.0s; }
+  .month-group .entry:nth-child(2) { animation-delay: 0.05s; }
+  .month-group .entry:nth-child(3) { animation-delay: 0.1s; }
+  .month-group .entry:nth-child(4) { animation-delay: 0.15s; }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <div class="logo-area">
+      <div class="logo-emblem">VKV</div>
+      <div>
+        <div class="brand-name">VKV Realty</div>
+        <div class="brand-sub">Project Progress Dashboard</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="date">Generated: February 24, 2026</div>
+      <div class="subtitle">Campaign Start: March 2025 &nbsp;→&nbsp; Present</div>
+    </div>
+  </div>
+</header>
+
+<!-- KPI CARDS -->
+<div class="kpi-grid">
+  <div class="kpi-card gold">
+    <div class="kpi-label">Total Leads Generated</div>
+    <div class="kpi-value">140+</div>
+    <div class="kpi-desc">From Facebook Meta Ads campaigns</div>
+  </div>
+  <div class="kpi-card green">
+    <div class="kpi-label">Active Projects</div>
+    <div class="kpi-value">3</div>
+    <div class="kpi-desc">Karun Garden · Naval Nagar · Virutcham Nagar</div>
+  </div>
+  <div class="kpi-card blue">
+    <div class="kpi-label">Ad Campaigns Run</div>
+    <div class="kpi-value">46+</div>
+    <div class="kpi-desc">Across Google, Facebook & Instagram</div>
+  </div>
+  <div class="kpi-card orange">
+    <div class="kpi-label">Festival Posters</div>
+    <div class="kpi-value">102</div>
+    <div class="kpi-desc">Scheduled on Zoho Social across all platforms</div>
+  </div>
+  <div class="kpi-card purple">
+    <div class="kpi-label">Niches Targeted</div>
+    <div class="kpi-value">5</div>
+    <div class="kpi-desc">Per project · 10 ad creatives each</div>
+  </div>
+</div>
+
+<!-- LEGEND + FILTERS -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div> Setup &amp; Access</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> Ads &amp; Campaigns</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div> CRM</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Website</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div> Content &amp; Design</div>
+</div>
+
+<div class="filter-bar">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active" onclick="filterAll(this)">All</button>
+  <button class="filter-btn" onclick="filterCat('cat-setup', this)">Setup</button>
+  <button class="filter-btn" onclick="filterCat('cat-ads', this)">Ads</button>
+  <button class="filter-btn" onclick="filterCat('cat-crm', this)">CRM</button>
+  <button class="filter-btn" onclick="filterCat('cat-website', this)">Website</button>
+  <button class="filter-btn" onclick="filterCat('cat-content', this)">Content</button>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+
+  <!-- TIMELINE -->
+  <div class="timeline-section">
+    <div class="section-title">Activity Timeline</div>
+
+    <!-- MARCH 2025 -->
+    <div class="month-group" data-month="March 2025">
+      <div class="month-header">
+        <div class="month-pill">MAR 2025</div>
+        <div class="month-line"></div>
+        <div class="month-count">6 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-setup">
+          <div class="entry-left">
+            <div class="entry-date">13 Mar</div>
+            <div class="entry-dot">🔗</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Group Created &amp; Facebook / Google Access Granted</div>
+            <div class="entry-desc">Collaboration group formed. Access for Facebook (Full) and Google Analytics (Standard) shared to Kalyan's emails: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6919081f0807081b081f0c0505005f5059290e04080005470a0604">[email&#160;protected]</a>, <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="95f7f0fcfbf2e5e7f4fbf0e6fde1f0e6e1d5f2f8f4fcf9bbf6faf8">[email&#160;protected]</a>.</div>
+            <span class="entry-tag">Setup &amp; Access</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">14 Mar</div>
+            <div class="entry-dot">📊</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Facebook Ad Campaign Lead Report Shared &amp; Updated</div>
+            <div class="entry-desc">Historical leads (Sept–March) data compiled, status updated and submitted back to the team for review.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-setup">
+          <div class="entry-left">
+            <div class="entry-date">17 Mar</div>
+            <div class="entry-dot">👥</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Prathesh Kumar Added to Collaboration Group</div>
+            <div class="entry-desc">Client-side project manager onboarded for strategic alignment. Team introductions and goal-setting discussion initiated.</div>
+            <span class="entry-tag">Setup</span>
+          </div>
+        </div>
+
+        <div class="entry cat-setup">
+          <div class="entry-left">
+            <div class="entry-date">21 Mar</div>
+            <div class="entry-dot">📸</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Instagram Account Access Provided (vkvrealty)</div>
+            <div class="entry-desc">Credentials and 2FA shared so Kalyan could analyze active Instagram ad sets without making any edits.</div>
+            <span class="entry-tag">Setup</span>
+          </div>
+        </div>
+
+        <div class="entry cat-setup">
+          <div class="entry-left">
+            <div class="entry-date">08 Apr</div>
+            <div class="entry-dot">📈</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Google Analytics Access Provided</div>
+            <div class="entry-desc">Access to Google Analytics granted to <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="87f7e6f1e6e9e6f5e6f1e2ebebeeb1beb7c7e0eae6eeeba9e4e8ea">[email&#160;protected]</a> for cross-channel tracking (paid and organic).</div>
+            <span class="entry-tag">Setup</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- APRIL 2025 -->
+    <div class="month-group" data-month="April 2025">
+      <div class="month-header">
+        <div class="month-pill">APR 2025</div>
+        <div class="month-line"></div>
+        <div class="month-count">10 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">07 Apr</div>
+            <div class="entry-dot">🗄️</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Zoho CRM Access Set Up (<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="eb82858d84ab9d809d998e8a879f92c5888486">[email&#160;protected]</a>)</div>
+            <div class="entry-desc">Email credentials shared for CRM tracking flow implementation. Multiple 2FA verification rounds completed. Team successfully logged into Zoho CRM.</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-setup">
+          <div class="entry-left">
+            <div class="entry-date">14–15 Apr</div>
+            <div class="entry-dot">🔐</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">CTO (Pranesh) Added &amp; Platform Access Completed</div>
+            <div class="entry-desc">Pranesh S onboarded as CTO. Successfully logged in after OTP verification and ready to handle technical implementations.</div>
+            <span class="entry-tag">Setup</span>
+          </div>
+        </div>
+
+        <div class="entry cat-website">
+          <div class="entry-left">
+            <div class="entry-date">17 Apr</div>
+            <div class="entry-dot">🌐</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">WordPress Website Credentials Shared</div>
+            <div class="entry-desc">Admin access to vkvrealty.com/wp-admin shared for website hosting and revamp. Website revamp & landing page strategy discussed — focus on tracking, landing page, and ads for the month.</div>
+            <span class="entry-tag">Website</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">18 Apr</div>
+            <div class="entry-dot">📄</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">VKV Realty Catalogue Shared for Content Reference</div>
+            <div class="entry-desc">Full catalogue PDF shared with team for creating marketing content and landing page copy.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-setup">
+          <div class="entry-left">
+            <div class="entry-date">20 Apr</div>
+            <div class="entry-dot">🏷️</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Google Tag Manager &amp; Google Analytics Setup Completed</div>
+            <div class="entry-desc">GTM and GA fully set up for tracking user events. Decision made to launch separate landing page with a form to track Facebook audience conversions and feed CRM.</div>
+            <span class="entry-tag">Setup</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">24 Apr</div>
+            <div class="entry-dot">💳</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Google Ads Account Created — Payment Added (₹500)</div>
+            <div class="entry-desc">Google Ads account set up under Prathesh's email (<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9aeaf1b4ecf1ece8fffbf6eee3dafdf7fbf3f6b4f9f5f7">[email&#160;protected]</a>). Invite accepted, organisation details filled, ₹500 added as initial deposit. Business certificate submitted for verification (est. 3–7 days approval).</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-website">
+          <div class="entry-left">
+            <div class="entry-date">25 Apr</div>
+            <div class="entry-dot">🚀</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Test Landing Page Launched — vkv-realty.vercel.app</div>
+            <div class="entry-desc">Landing page hosted on test domain. Projects section pending — team requested detailed content (project names, highlights, images) for ongoing and completed projects.</div>
+            <span class="entry-tag">Website</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">29 Apr</div>
+            <div class="entry-dot">✅</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Google Ads Account Verified &amp; Ready</div>
+            <div class="entry-desc">OTP verification (328255) completed. Google Ads account fully verified and ready for campaign creation.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MAY 2025 -->
+    <div class="month-group" data-month="May 2025">
+      <div class="month-header">
+        <div class="month-pill">MAY 2025</div>
+        <div class="month-line"></div>
+        <div class="month-count">8 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">03 May</div>
+            <div class="entry-dot">📝</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Communication Templates &amp; Buyer/Seller Guides Shared</div>
+            <div class="entry-desc">Naval Nagar communication template (8 pages), Property Buyer Guide (22 pages), and Property Seller Guide (20 pages) submitted to the team.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">05 May</div>
+            <div class="entry-dot">🎯</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Lead Magnet Mastery Blueprint Received (14 Pages)</div>
+            <div class="entry-desc">Sam's Lead Magnet Blueprint for VKV Realty shared. Team discussion scheduled at 12pm to review strategy.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">07 May</div>
+            <div class="entry-dot">🏗️</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">All 3 Project Details, Brand Guidelines &amp; Logos Shared</div>
+            <div class="entry-desc">Detailed docs for Karun Garden, Naval Nagar, Sree Virutcham Nagar shared along with maps, brand guidelines PDF (22 pages), and logo files in PNG/JPG formats.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-website">
+          <div class="entry-left">
+            <div class="entry-date">09 May</div>
+            <div class="entry-dot">🎨</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Landing Page Figma Design Presented to Client</div>
+            <div class="entry-desc">First Figma prototype of VKV landing page presented to Prathesh. Content based on communication templates. Placeholder images used pending real property photos. Call walk-through offered.</div>
+            <span class="entry-tag">Website</span>
+          </div>
+        </div>
+
+        <div class="entry cat-website">
+          <div class="entry-left">
+            <div class="entry-date">14–15 May</div>
+            <div class="entry-dot">📸</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Property Images Provided for All 3 Projects</div>
+            <div class="entry-desc">Photos submitted as ZIP files: Naval, Karun, and Virutcham archives. Karun Garden plot count corrected: 15 → 42 DTCP-approved plots.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">23–25 May</div>
+            <div class="entry-dot">🏢</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Property Expo Participation</div>
+            <div class="entry-desc">VKV Realty participated in 3-day property expo. Marketing presence established in offline channel.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- JUNE 2025 -->
+    <div class="month-group" data-month="June 2025">
+      <div class="month-header">
+        <div class="month-pill">JUN 2025</div>
+        <div class="month-line"></div>
+        <div class="month-count">10 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">06 Jun</div>
+            <div class="entry-dot">🚀</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Google Ads Successfully Launched</div>
+            <div class="entry-desc">Google Ads campaigns went live. 2-week learning phase commenced. Facebook and Bing campaign strategies being set up simultaneously.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">09 Jun</div>
+            <div class="entry-dot">📣</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">46 Google &amp; Facebook Campaigns Live (Learning Mode)</div>
+            <div class="entry-desc">Total 46 campaigns running; all in learning mode. Facebook campaign started. ₹10,000 added to Facebook ad account. Project videos uploaded to shared Drive.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">10 Jun</div>
+            <div class="entry-dot">📋</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Karun Garden Facebook Ads Strategy Document Shared</div>
+            <div class="entry-desc">5-page strategy document: 10+ campaigns planned over coming months. Initial test campaigns with single-image creatives to gauge audience engagement.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">11 Jun</div>
+            <div class="entry-dot">🔧</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Ads Paused for Tweaking; CRM Lead Status Updated</div>
+            <div class="entry-desc">Campaigns temporarily paused for logic optimisation. CRM lead statuses updated with timing. Zoho CRM plan change request initiated with Zoho team.</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-website">
+          <div class="entry-left">
+            <div class="entry-date">02 Jun</div>
+            <div class="entry-dot">🌐</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Website vkvrealty.com Restored &amp; Live</div>
+            <div class="entry-desc">Website was down due to WordPress/Cloudflare issue. Migrated to new server. Pranesh confirmed site live at vkvrealty.com. Godaddy hosting migrated to avoid ₹15,000 renewal.</div>
+            <span class="entry-tag">Website</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">17 Jun</div>
+            <div class="entry-dot">📊</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">First Lead Report from Facebook Campaigns</div>
+            <div class="entry-desc">Leads reported via Facebook (excl. 2 other sources). 5 relevant leads identified matching location; audience primarily meditators and investors in Coimbatore. Budget mismatch noted.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">22–23 Jun</div>
+            <div class="entry-dot">⬆️</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Zoho CRM Upgraded to Enterprise Plan — ₹3,362</div>
+            <div class="entry-desc">After extensive negotiation with Zoho. Plan upgraded from Professional to Enterprise (until Nov 18, 2025). Payment of ₹3,362 made via QR/UPI.</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">26 Jun</div>
+            <div class="entry-dot">📈</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Zoho Analytics Dashboards Shared; Team Review Call</div>
+            <div class="entry-desc">Two Zoho Analytics dashboards shared (with password 456545). Google Meet held to review all deliverables, dashboards, and VKV project status.</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- JULY 2025 -->
+    <div class="month-group" data-month="July 2025">
+      <div class="month-header">
+        <div class="month-pill">JUL 2025</div>
+        <div class="month-line"></div>
+        <div class="month-count">7 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">01 Jul</div>
+            <div class="entry-dot">🏆</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">CRM Progress Update #1 — Full Lead Pipeline Deployed</div>
+            <div class="entry-desc">Major milestone: Website forms auto-create leads in CRM; full campaign tracking (ads, IP, browser, device); automated email + WhatsApp notifications on new leads. Lead management workflow with 7 stages (Open → Convert/Junk). Smart project widget suggests projects based on budget. Auto-assigned tasks for telecallers.</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-setup">
+          <div class="entry-left">
+            <div class="entry-date">07 Jul</div>
+            <div class="entry-dot">⚖️</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">TNRERA Compliance Document Shared — RERA No. to be Added to Ads</div>
+            <div class="entry-desc">TNRERA processing document received. Instruction given to add RERA number to all Facebook ads immediately for legal compliance.</div>
+            <span class="entry-tag">Setup</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">08 Jul</div>
+            <div class="entry-dot">🎓</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">CRM Demo Conducted — Lead Generation &amp; BANT Framework</div>
+            <div class="entry-desc">Demo held for Abdul, Ramya, and Prathesh. CRM Update #1 covered: Lead capture, BANT qualification, task management. Next steps: BANT parameters, prevent emails for third-party leads, site visit flow.</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">21 Jul</div>
+            <div class="entry-dot">📚</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Karun Garden Marketing &amp; Sales Deliverables Document (45 Pages)</div>
+            <div class="entry-desc">Comprehensive 6-month marketing package created: target audience personas, call scripts, lead magnet posters, brand trust posters, Meta ads copy, 9-section project catalogue. 25 niche posters requested (5 niches × 5 posters).</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-website">
+          <div class="entry-left">
+            <div class="entry-date">28–29 Jul</div>
+            <div class="entry-dot">🌐</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">New VKV Website Launched Live at vkvrealty.com</div>
+            <div class="entry-desc">Full website redesign completed and made live. Routing issues fixed same day. Social media links (Facebook, Instagram, LinkedIn, YouTube) added. Minor content corrections actioned for Karun Garden and Naval Nagar specs.</div>
+            <span class="entry-tag">Website</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- AUG 2025 -->
+    <div class="month-group" data-month="August 2025">
+      <div class="month-header">
+        <div class="month-pill">AUG 2025</div>
+        <div class="month-line"></div>
+        <div class="month-count">6 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">09 Aug</div>
+            <div class="entry-dot">💬</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">25 WhatsApp Posters Completed &amp; Shared</div>
+            <div class="entry-desc">Full set of 25 niche WhatsApp marketing posters delivered to team via Google Drive for nurturing campaigns.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">12 Aug</div>
+            <div class="entry-dot">📣</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Facebook Campaigns Activated — ₹10,000 Added</div>
+            <div class="entry-desc">All campaign settings finalised. ₹10,000 added to Facebook account for ad spend. Website updated live with careers page (job roles, vacancies, freelancers section) and pricing removed (replaced with call-to-action).</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">13 Aug</div>
+            <div class="entry-dot">📞</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">CRM Team Training — BANT, Telecalling &amp; Task Management</div>
+            <div class="entry-desc">Full CRM demo with telecaller Ramya and Abdul. BANT framework workflow explained (Budget, Authority, Need, Timeline → Hot/Warm/Cold/Junk scoring). Task management and lead stages reviewed.</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">28 Aug</div>
+            <div class="entry-dot">📊</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">27 Leads Captured from Meta (Instant Forms)</div>
+            <div class="entry-desc">27 leads generated through Meta instant forms. Status update queued for CRM entry by telecaller team.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SEP 2025 -->
+    <div class="month-group" data-month="September 2025">
+      <div class="month-header">
+        <div class="month-pill">SEP 2025</div>
+        <div class="month-line"></div>
+        <div class="month-count">8 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">01 Sep</div>
+            <div class="entry-dot">📈</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">59 Total Facebook Leads — 25 New Leads for the Day</div>
+            <div class="entry-desc">Cumulative Facebook leads: 59. Most leads Tamil-speaking; majority not answering calls. Status updated in CRM. Decision to use Excel tracking pending CRM migration to IDAM platform.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">10 Sep</div>
+            <div class="entry-dot">🎯</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Campaign that Produced 64 Leads Identified; Telecallers Updated</div>
+            <div class="entry-desc">Best-performing campaign (64 leads) flagged for analysis. Telecaller names updated to Lavanya and Shameera in CRM. Existing leads reassigned accordingly.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">12 Sep</div>
+            <div class="entry-dot">🔔</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Site Visit Notifications Configured in CRM</div>
+            <div class="entry-desc">CRM updated to send notifications for site visit bookings to: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="20494e464f60564b565245414c54590e434f4d">[email&#160;protected]</a>, <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="cd9dbfacb9a5a8bea58dbba6bbbfa8aca1b9b4e3aea2a0">[email&#160;protected]</a>, and BDM number (9087559171).</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">17 Sep</div>
+            <div class="entry-dot">📋</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Meta Campaign Report Shared (4 Pages)</div>
+            <div class="entry-desc">Detailed Meta campaign performance report compiled. Karun Garden price revised from ₹3.5L/cent to ₹4L/cent. Decision to build dashboard from campaign data.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">25 Sep</div>
+            <div class="entry-dot">📊</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Social Media Analytics Reports Shared — Organic Growth Confirmed</div>
+            <div class="entry-desc">Sample reports shared during group call: Facebook/Instagram profile view growth, post frequency trends, top posts by engagement, hashtag report. Organic traffic growth noted despite ad pauses.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- OCT–NOV 2025 -->
+    <div class="month-group" data-month="Oct–Nov 2025">
+      <div class="month-header">
+        <div class="month-pill">OCT–NOV 2025</div>
+        <div class="month-line"></div>
+        <div class="month-count">10 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-website">
+          <div class="entry-left">
+            <div class="entry-date">22 Oct</div>
+            <div class="entry-dot">✍️</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Blog Page Added — SEO Bot Subscription Activated (3 Months Free)</div>
+            <div class="entry-desc">Blog section launched at vkvrealty.com/blog. SEO Bot providing daily auto-published real-estate blogs optimised for Coimbatore keywords. 3-month free subscription included in proposal. Keywords research spreadsheet shared.</div>
+            <span class="entry-tag">Website</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">18 Nov</div>
+            <div class="entry-dot">🔄</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">IDAM CRM Implementation Complete — SellBot, WhatsApp, Leads Migrated</div>
+            <div class="entry-desc">SellBot implementation done for IDAM; WorkDrive settings resolved; all VKV leads migrated to IDAM CRM; WhatsApp templates configured. MagicBricks integration pending Prakash confirmation.</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">21 Nov</div>
+            <div class="entry-dot">🎨</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Branding Colour Contrast Audit — Issues Found in Logos</div>
+            <div class="entry-desc">Training session with Ravi on colour contrast and branding. Existing Karun Garden logo failed colour contrast and colour-blindness tests. Tools shared: whocanuse.com, colourcontrast.cc. Rework planned.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">22 Nov</div>
+            <div class="entry-dot">🪧</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Lollipop Board Designs Approved (Karun Garden &amp; Virutcham Nagar)</div>
+            <div class="entry-desc">4×2 flex and 3×6 lollipop board designs finalised in 4 colour options. Blue logo with orange name selected. Print files prepared for both projects.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">27 Nov</div>
+            <div class="entry-dot">🔴</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Phase 1 Progress Report Shared — New Campaigns Live</div>
+            <div class="entry-desc">5-page Phase 1 report delivered. Campaigns went live after 3 days of research. Corrections actioned: Karun Garden rate updated to ₹4L/cent; Naval Nagar replaced by Sree Virutcham Nagar (₹5.99L/cent) in active campaigns.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">29 Nov</div>
+            <div class="entry-dot">🔧</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Facebook Lead Sync &amp; WhatsApp Notification Issues Resolved</div>
+            <div class="entry-desc">Root cause: CRM re-customisation broke old lead sync connection. Re-enabled. WhatsApp deactivated due to zero balance; service provider contacted. Meta tracking info backfilled for manually entered leads.</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DEC 2025 -->
+    <div class="month-group" data-month="December 2025">
+      <div class="month-header">
+        <div class="month-pill">DEC 2025</div>
+        <div class="month-line"></div>
+        <div class="month-count">12 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">06 Dec</div>
+            <div class="entry-dot">🎯</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">5 Target Niches Finalized for Karun Garden — 50 Ad Posters Planned</div>
+            <div class="entry-desc">Niches: First-time home buyers, Government professionals, Middle-income families, Parents buying for children, Retired/senior citizens. 10 Meta posters per niche (5 plot + 5 1BHK). Design started, all 50 targeted for Dec 7–10.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">06 Dec</div>
+            <div class="entry-dot">🎉</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">102 Festival Posters Completed — 10 Days Ahead of Schedule</div>
+            <div class="entry-desc">All 102 festival/occasion posters for 2026 delivered by Dec 5 (target was Dec 15). Under internal review before sharing for approval. Schedule plan printed and pasted in office for daily use.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">11 Dec</div>
+            <div class="entry-dot">🚀</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">First-Time Home Buyers Campaign for Karun Garden — LIVE</div>
+            <div class="entry-desc">Campaign launched targeting NRIs, doctors, and large-company employees. Questionnaire-based form implemented. All 102 festival posters scheduled across Facebook, Instagram, LinkedIn, and Google My Business via Zoho Social.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">11 Dec</div>
+            <div class="entry-dot">📋</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Zoho Form for Offline Lead Capture Created</div>
+            <div class="entry-desc">New Zoho form link created for capturing leads during site visits and offline events: https://zfrmz.in/NxfUVLPrxSo9vITNcZhs</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">16–17 Dec</div>
+            <div class="entry-dot">📘</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">VKV Brochures Completed — Karun Garden &amp; Sree Virutcham Nagar</div>
+            <div class="entry-desc">Full 8-page brochures designed for both projects. Available plots updated (Virutcham Nagar: 59 plots). Designer Shajir onboarded. Layout sketches, location QR codes, and housing plans added.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">18 Dec</div>
+            <div class="entry-dot">🚀</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Sree Virutcham Nagar First-Time Home Buyers Campaign Live</div>
+            <div class="entry-desc">Campaign launched (Coimbatore + Pollachi targeting). ₹10,000 added to Facebook. IT Professional and Government Employee campaigns for Karun Garden also activated.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">22–26 Dec</div>
+            <div class="entry-dot">📊</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Comparison Charts, PPTs &amp; Lead Magnet Posters Completed</div>
+            <div class="entry-desc">Comparison charts for both Karun Garden and Sree Virutcham Nagar designed and approved. PPT presentations created (Karun Garden + Virutcham Nagar) for client site visits with full project, competitor, and pricing details. Middle-income families (KG) and IT professionals (SVN) campaigns launched.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- JAN 2026 -->
+    <div class="month-group" data-month="January 2026">
+      <div class="month-header">
+        <div class="month-pill">JAN 2026</div>
+        <div class="month-line"></div>
+        <div class="month-count">8 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">04 Jan</div>
+            <div class="entry-dot">⏸️</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">All Lead Magnet Posters Completed; 2 Campaigns Paused (High CPL)</div>
+            <div class="entry-desc">All niche lead magnet poster designs finished. SVN Middle Income Families and KG Government Employees campaigns activated then paused due to comparatively high cost per lead. Next niches planned.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">06–07 Jan</div>
+            <div class="entry-dot">🔧</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">CRM Follow-up Task Bug Fixed for Old &amp; New Leads</div>
+            <div class="entry-desc">Follow-up task creation issue (new and old leads) identified and resolved by Sri Centilio. All lead follow-up tasks now visible and functioning correctly.</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">09 Jan</div>
+            <div class="entry-dot">👨‍👩‍👧</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">SVN 4th Niche (Parents Buying for Children) Campaign Launched</div>
+            <div class="entry-desc">Strong performance noted. 100 niche-based posters scheduled across social media platforms via Zoho Social.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">12 Jan</div>
+            <div class="entry-dot">👨‍👩‍👧</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Karun Garden 4th Niche (Parents) Campaign Launched</div>
+            <div class="entry-desc">Both Karun Garden and Sree Virutcham Nagar now have 4 active niche campaigns each. All campaigns running in parallel.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">21 Jan</div>
+            <div class="entry-dot">📋</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Q4 2025 Marketing Performance Report Delivered (9 Pages)</div>
+            <div class="entry-desc">Comprehensive 9-page report covering Oct–Dec 2025 performance metrics delivered to Prathesh for review.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">23 Jan</div>
+            <div class="entry-dot">👴</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Karun Garden 5th Niche (Retirees) Campaign Launched</div>
+            <div class="entry-desc">Final niche campaign for Karun Garden activated. Good reach reported. SVN 4th niche also continuing to perform positively.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FEB 2026 -->
+    <div class="month-group" data-month="February 2026">
+      <div class="month-header">
+        <div class="month-pill">FEB 2026</div>
+        <div class="month-line"></div>
+        <div class="month-count">8 events</div>
+      </div>
+      <div class="timeline-entries">
+
+        <div class="entry cat-crm">
+          <div class="entry-left">
+            <div class="entry-date">02 Feb</div>
+            <div class="entry-dot">📊</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Two New CRM Reports Added — Lead Source Count &amp; Meta Ads Leads</div>
+            <div class="entry-desc">CRM now tracks: (1) Lead Source Count Report — total leads per source with date filters. (2) Meta Ads Leads Report — specific Meta leads per timeline. Server invoice raised: ₹8,000 for 8 months (₹1,000/month).</div>
+            <span class="entry-tag">CRM</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">09 Feb</div>
+            <div class="entry-dot">🔍</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">Competitor Intelligence Report Delivered (28 Pages)</div>
+            <div class="entry-desc">Comprehensive competitor analysis based on SEO and online presence submitted. Competitor website analysis for keyword research commenced.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">12 Feb</div>
+            <div class="entry-dot">🏁</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">All 5 Niche Campaigns Completed for Both Projects</div>
+            <div class="entry-desc">All 5 niche campaigns completed for Karun Garden and Sree Virutcham Nagar. Top 3 performing campaigns under analysis for next round. 5-day window for Abdul to follow up all existing leads. AI video for trade fair completed.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-content">
+          <div class="entry-left">
+            <div class="entry-date">16 Feb</div>
+            <div class="entry-dot">🎥</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">SEO Performance Report &amp; 20 AI Videos Planned</div>
+            <div class="entry-desc">SEO performance report (Google Search Console, 6 pages) shared. 20 AI videos to promote both projects being produced. Next month focus: nurturing content for lead conversion.</div>
+            <span class="entry-tag">Content</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">19 Feb</div>
+            <div class="entry-dot">🤖</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">SEO Bot Subscription Proposal Sent; 2 Karun Garden AI Videos Shared</div>
+            <div class="entry-desc">SEO Bot paid subscription proposal delivered. Two high-quality AI videos for Karun Garden (₹20L and ₹15K variants) shared. 3 more AI videos created (IT/Gov job, Rent, Middle class segments). Voice clone work ongoing.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+        <div class="entry cat-ads">
+          <div class="entry-left">
+            <div class="entry-date">24 Feb</div>
+            <div class="entry-dot">⏸️</div>
+          </div>
+          <div class="entry-content">
+            <div class="entry-title">All Marketing Activities Temporarily Paused — Review Pending</div>
+            <div class="entry-desc">Lead generation and AI video creation put on hold as per Sam's direction. Activities to resume post-discussion with Prathesh. Decision to freeze telecalling recruitment and restart campaigns post-review.</div>
+            <span class="entry-tag">Ads</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /timeline-section -->
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- Projects -->
+    <div class="side-card">
+      <div class="side-card-title">Active Projects</div>
+      <div class="project-item">
+        <div class="project-name">Karun Garden</div>
+        <div class="project-loc">📍 Arasampalayam, Kinathukadavu</div>
+        <div class="project-price">₹4.0 L / cent · 42 DTCP Plots</div>
+        <span class="status-badge active">Active Campaign</span>
+      </div>
+      <div class="project-item">
+        <div class="project-name">Sree Virutcham Nagar</div>
+        <div class="project-loc">📍 Pollachi</div>
+        <div class="project-price">₹5.99 L / cent · 59 Plots</div>
+        <span class="status-badge active">Active Campaign</span>
+      </div>
+      <div class="project-item">
+        <div class="project-name">Naval Nagar</div>
+        <div class="project-loc">📍 Kinathukadavu</div>
+        <div class="project-price">₹11 L / cent</div>
+        <span class="status-badge active">Active</span>
+      </div>
+    </div>
+
+    <!-- Leads Summary -->
+    <div class="side-card">
+      <div class="side-card-title">Leads Overview</div>
+      <div class="leads-bar-wrap">
+        <div class="leads-bar-row">
+          <div class="leads-bar-label">Facebook</div>
+          <div class="leads-bar-track"><div class="leads-bar-fill" style="width:90%;background:var(--gold)"></div></div>
+          <div class="leads-bar-val">130+</div>
+        </div>
+        <div class="leads-bar-row">
+          <div class="leads-bar-label">Google Ads</div>
+          <div class="leads-bar-track"><div class="leads-bar-fill" style="width:10%;background:var(--blue)"></div></div>
+          <div class="leads-bar-val">10+</div>
+        </div>
+        <div class="leads-bar-row">
+          <div class="leads-bar-label">Walk-ins</div>
+          <div class="leads-bar-track"><div class="leads-bar-fill" style="width:5%;background:var(--green)"></div></div>
+          <div class="leads-bar-val">5+</div>
+        </div>
+        <div class="leads-bar-row">
+          <div class="leads-bar-label">Magic Bricks</div>
+          <div class="leads-bar-track"><div class="leads-bar-fill" style="width:3%;background:var(--orange)"></div></div>
+          <div class="leads-bar-val">3+</div>
+        </div>
+      </div>
+      <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:12px;color:var(--muted)">Best Campaign</span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">64 leads</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;color:var(--muted)">Site Visits Completed</span>
+          <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold)">5+</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Budget Tracker -->
+    <div class="side-card">
+      <div class="side-card-title">Ad Spend Tracker</div>
+      <div class="budget-item">
+        <div class="budget-key">Facebook Ad Funds (total)</div>
+        <div class="budget-val">₹50,000+</div>
+      </div>
+      <div class="budget-item">
+        <div class="budget-key">Google Ads Deposit</div>
+        <div class="budget-val">₹500</div>
+      </div>
+      <div class="budget-item">
+        <div class="budget-key">Zoho CRM Upgrade</div>
+        <div class="budget-val">₹3,362</div>
+      </div>
+      <div class="budget-item">
+        <div class="budget-key">Server (8 months)</div>
+        <div class="budget-val">₹8,000</div>
+      </div>
+      <div class="budget-item">
+        <div class="budget-key">6-Month Ad Budget (Planned)</div>
+        <div class="budget-val">₹1–1.5 L</div>
+      </div>
+    </div>
+
+    <!-- Team -->
+    <div class="side-card">
+      <div class="side-card-title">Team Members</div>
+      <div class="team-row">
+        <div class="team-avatar" style="background:rgba(200,151,90,0.2);color:var(--gold)">RV</div>
+        <div><div class="team-name">Ravi</div><div class="team-role">Strategy Lead</div></div>
+      </div>
+      <div class="team-row">
+        <div class="team-avatar" style="background:rgba(74,143,212,0.2);color:var(--blue)">PT</div>
+        <div><div class="team-name">Prathesh Kumar</div><div class="team-role">Project Manager (Client)</div></div>
+      </div>
+      <div class="team-row">
+        <div class="team-avatar" style="background:rgba(139,111,212,0.2);color:var(--purple)">AB</div>
+        <div><div class="team-name">Abdul</div><div class="team-role">Marketing Coordinator</div></div>
+      </div>
+      <div class="team-row">
+        <div class="team-avatar" style="background:rgba(76,175,125,0.2);color:var(--green)">PR</div>
+        <div><div class="team-name">Pranesh S</div><div class="team-role">CTO / CRM Lead</div></div>
+      </div>
+      <div class="team-row">
+        <div class="team-avatar" style="background:rgba(232,122,69,0.2);color:var(--orange)">KL</div>
+        <div><div class="team-name">Kalyan / Kal</div><div class="team-role">Ads Manager</div></div>
+      </div>
+      <div class="team-row">
+        <div class="team-avatar" style="background:rgba(232,69,69,0.2);color:var(--red)">SH</div>
+        <div><div class="team-name">Shahin (Fathima)</div><div class="team-role">Campaigns & Design Lead</div></div>
+      </div>
+      <div class="team-row">
+        <div class="team-avatar" style="background:rgba(139,111,212,0.2);color:var(--purple)">SJ</div>
+        <div><div class="team-name">Shajir</div><div class="team-role">Designer</div></div>
+      </div>
+    </div>
+
+    <!-- Current Status -->
+    <div class="side-card">
+      <div class="side-card-title">Current Status (Feb 24, 2026)</div>
+      <div class="status-list-item">
+        <div class="status-dot done"></div>
+        <div><div class="status-text">5 Niche campaigns completed per project</div><div class="status-sub">Karun Garden &amp; Sree Virutcham Nagar</div></div>
+      </div>
+      <div class="status-list-item">
+        <div class="status-dot done"></div>
+        <div><div class="status-text">Website Live — vkvrealty.com</div><div class="status-sub">Full redesign, SEO blogs, blog page</div></div>
+      </div>
+      <div class="status-list-item">
+        <div class="status-dot done"></div>
+        <div><div class="status-text">CRM Fully Operational (IDAM)</div><div class="status-sub">BANT, site visit flow, lead reports</div></div>
+      </div>
+      <div class="status-list-item">
+        <div class="status-dot done"></div>
+        <div><div class="status-text">20 AI Videos In Production</div><div class="status-sub">5 completed, 15 remaining</div></div>
+      </div>
+      <div class="status-list-item">
+        <div class="status-dot pending"></div>
+        <div><div class="status-text">AI Voice Cloning — In Progress</div><div class="status-sub">70% accuracy; lip-sync refinement ongoing</div></div>
+      </div>
+      <div class="status-list-item">
+        <div class="status-dot pending"></div>
+        <div><div class="status-text">SEO Bot Subscription Renewal</div><div class="status-sub">Proposal shared; awaiting approval</div></div>
+      </div>
+      <div class="status-list-item">
+        <div class="status-dot hold"></div>
+        <div><div class="status-text">All Ads Temporarily On Hold</div><div class="status-sub">Pending telecalling team &amp; Sam review</div></div>
+      </div>
+      <div class="status-list-item">
+        <div class="status-dot hold"></div>
+        <div><div class="status-text">MagicBricks Integration Pending</div><div class="status-sub">Awaiting confirmation from Prakash</div></div>
+      </div>
+    </div>
+
+  </div><!-- /sidebar -->
+
+</div><!-- /main-layout -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SECTION: DOCUMENTATION CHECKLIST                      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div style="margin-top:48px">
+  <div class="section-title">Complete Documentation Checklist</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
+
+    <!-- READY -->
+    <div class="side-card" style="border-color:rgba(76,175,125,0.35)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--green);flex-shrink:0"></div>
+        <div class="side-card-title" style="margin-bottom:0;color:var(--green)">Ready / Completed</div>
+      </div>
+      <div class="doc-list">
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">VKV Brand Guidelines (22 pages)</div><div class="doc-meta">Logos, colors, typography — shared Apr/Nov 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Catalogues — All 3 Projects</div><div class="doc-meta">VKV Realty Catalogue PDF (multiple versions)</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Communication Templates</div><div class="doc-meta">Karun Garden (12p), Naval Nagar (8p), Virutcham Nagar (24p)</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Project Detail Docs (3 Projects)</div><div class="doc-meta">DOCX files with specs, maps, Google Maps links</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Property Images (All 3 Sites)</div><div class="doc-meta">ZIP archives: Naval, Karun, Virutcham — May/Jun 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Comparison Charts (KG + SVN)</div><div class="doc-meta">XLSX + PDF versions — Dec 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Presentation PPTs (KG + SVN)</div><div class="doc-meta">Site-visit pitch decks — Dec 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Brochures — Karun Garden & SVN</div><div class="doc-meta">8-page PDF brochures with housing plans — Dec 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">102 Festival Posters (2026)</div><div class="doc-meta">Scheduled on Zoho Social across all platforms</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">25 WhatsApp Niche Posters</div><div class="doc-meta">5 niches × 5 posters — delivered Aug 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Lead Magnet Posters (KG + SVN)</div><div class="doc-meta">Tamil + English, design complete Dec 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Lollipop Board Print Files</div><div class="doc-meta">4×2 flex, 3×6 formats — approved Nov 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">TNRERA Compliance Document</div><div class="doc-meta">Shared Jul 2025 — RERA no. added to ads</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Q4 2025 Marketing Performance Report</div><div class="doc-meta">9-page PDF — Jan 2026</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">SEO Performance Report (Google Search Console)</div><div class="doc-meta">6-page PDF — Feb 2026</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Competitor Intelligence Report</div><div class="doc-meta">28-page analysis — Feb 2026</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">SOP Audit Reports (All 3 Projects)</div><div class="doc-meta">Naval Nagar, Karun Garden, SVN — Jun 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Property Buyer & Seller Guides</div><div class="doc-meta">22-page + 20-page guides — May 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Telecaller Script (Foundation)</div><div class="doc-meta">PDF — Nov 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Karun Garden Housing Plans</div><div class="doc-meta">North & West facing models — Nov 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Lead Magnet Mastery Blueprint</div><div class="doc-meta">14-page strategy doc — May 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Facebook Ads Strategy Doc (KG)</div><div class="doc-meta">5-page campaign overview — Jun 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Festival Poster Schedule (Excel)</div><div class="doc-meta">102-day calendar for 2026</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">Negotiation Guide (8-Step)</div><div class="doc-meta">Sales training doc — Dec 2025</div></div></div>
+        <div class="doc-item"><span class="doc-icon">✅</span><div><div class="doc-name">CRM Implementation Guide Docs</div><div class="doc-meta">BDM/Telecaller setup, Employee Portfolio guides</div></div></div>
+      </div>
+    </div>
+
+    <!-- PENDING -->
+    <div class="side-card" style="border-color:rgba(232,122,69,0.35)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--orange);flex-shrink:0"></div>
+        <div class="side-card-title" style="margin-bottom:0;color:var(--orange)">Pending / In Progress</div>
+      </div>
+      <div class="doc-list">
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">SOP Documentation — All Departments</div><div class="doc-meta">Phase 4 deliverable; not yet finalized (proposal requirement)</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">3-Year Business Expansion Roadmap</div><div class="doc-meta">Phase 4 deliverable; annual review not yet held</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">KPI Templates & Monthly Review Formats</div><div class="doc-meta">Phase 2 deliverable; partially in place via CRM</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">Client Testimonial Videos (3–5 planned)</div><div class="doc-meta">Phase 3 deliverable; none collected yet</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">20 AI Brand Videos</div><div class="doc-meta">5 completed (Karun Garden); 15 remaining — Feb 2026</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">AI Voice Clone — Prathesh & Eswaramoorthy</div><div class="doc-meta">Voice recorded; 70% accuracy; lip-sync refinement ongoing</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">SEO Bot Subscription Renewal Proposal</div><div class="doc-meta">Proposal shared Feb 2026; awaiting client approval</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">Referral / Ambassador Sales Program</div><div class="doc-meta">Phase 3 deliverable; not yet launched</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">Influencer / PR Collaboration Docs</div><div class="doc-meta">Phase 3 KPI: 2 collabs; none executed yet</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">KARUN GARDEN Housing Plan (Row Houses)</div><div class="doc-meta">Plans shared Jul 2025; marketing strategy pending</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">MagicBricks Integration Documentation</div><div class="doc-meta">Email sent; pending confirmation from Prakash</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">91 IDAM Website Content & Contact Details</div><div class="doc-meta">Domain purchased; email and content setup pending</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">WhatsApp Automation (CTA Fix)</div><div class="doc-meta">ChatWizz issue; CTA button addition pending from Pranesh</div></div></div>
+        <div class="doc-item"><span class="doc-icon" style="color:var(--orange)">⏳</span><div><div class="doc-name">Server Invoice Payment — ₹8,000</div><div class="doc-meta">Raised Feb 2026; payment confirmation pending</div></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SECTION: PROJECT BLOCKERS                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div style="margin-top:48px">
+  <div class="section-title">Project Blockers & Challenges</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+
+    <div class="blocker-card" style="background:var(--surface);border:1px solid rgba(232,69,69,0.3);border-left:4px solid var(--red);border-radius:14px;padding:20px">
+      <div class="blocker-cat" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:8px">Ad Account</div>
+      <div class="blocker-title" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Facebook Privacy Policy Violation</div>
+      <div class="blocker-desc" style="font-size:12px;color:var(--muted);line-height:1.5">Ad account flagged Sep 2025. Campaigns disrupted. Sam & Prathesh engaged but resolution delayed. Ads paused for weeks. Impact: lead generation stopped.</div>
+      <div class="blocker-type" style="margin-top:10px;font-size:11px;color:var(--red);font-weight:500">⛔ Approval Gap</div>
+    </div>
+
+    <div class="blocker-card" style="background:var(--surface);border:1px solid rgba(232,122,69,0.3);border-left:4px solid var(--orange);border-radius:14px;padding:20px">
+      <div class="blocker-cat" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:8px">CRM & Automation</div>
+      <div class="blocker-title" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Facebook Lead Sync Broken After CRM Re-customisation</div>
+      <div class="blocker-desc" style="font-size:12px;color:var(--muted);line-height:1.5">CRM customisation reset the old lead-sync connection (Nov 2025). Leads entered manually for ~2 weeks. Re-synced Nov 29. Meta tracking info backfilled for affected records.</div>
+      <div class="blocker-type" style="margin-top:10px;font-size:11px;color:var(--orange);font-weight:500">⚠️ Dependency Issue</div>
+    </div>
+
+    <div class="blocker-card" style="background:var(--surface);border:1px solid rgba(232,122,69,0.3);border-left:4px solid var(--orange);border-radius:14px;padding:20px">
+      <div class="blocker-cat" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:8px">Automation</div>
+      <div class="blocker-title" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">WhatsApp Bot Deactivated — Zero Balance</div>
+      <div class="blocker-desc" style="font-size:12px;color:var(--muted);line-height:1.5">WhatsApp account auto-deactivated after balance hit zero. Only 100 messages sent in 4 months. CTA button addition pending to improve engagement scores. Delivery failures affecting nurturing.</div>
+      <div class="blocker-type" style="margin-top:10px;font-size:11px;color:var(--orange);font-weight:500">⚠️ Resource Gap</div>
+    </div>
+
+    <div class="blocker-card" style="background:var(--surface);border:1px solid rgba(232,69,69,0.3);border-left:4px solid var(--red);border-radius:14px;padding:20px">
+      <div class="blocker-cat" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:8px">Budget</div>
+      <div class="blocker-title" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Recurring Ad Fund Exhaustion — Campaigns Stopped</div>
+      <div class="blocker-desc" style="font-size:12px;color:var(--muted);line-height:1.5">Facebook ad funds depleted multiple times (Jun, Sep, Nov, Dec 2025, Jan, Feb 2026), stopping active campaigns mid-funnel. Each restart resets learning phase. No auto-recharge system in place.</div>
+      <div class="blocker-type" style="margin-top:10px;font-size:11px;color:var(--red);font-weight:500">⛔ Client-Side Challenge</div>
+    </div>
+
+    <div class="blocker-card" style="background:var(--surface);border:1px solid rgba(139,111,212,0.3);border-left:4px solid var(--purple);border-radius:14px;padding:20px">
+      <div class="blocker-cat" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--purple);margin-bottom:8px">CRM Platform</div>
+      <div class="blocker-title" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Zoho CRM Plan Change — Cost Dispute & Delays</div>
+      <div class="blocker-desc" style="font-size:12px;color:var(--muted);line-height:1.5">Zoho partner restrictions delayed plan upgrade. Zoho One quoted at ₹15K/user/year. Client previously spent ₹70K+ on customisation. Resolved by upgrading to Enterprise plan (₹3,362) instead.</div>
+      <div class="blocker-type" style="margin-top:10px;font-size:11px;color:var(--purple);font-weight:500">🔵 Approval Gap</div>
+    </div>
+
+    <div class="blocker-card" style="background:var(--surface);border:1px solid rgba(232,122,69,0.3);border-left:4px solid var(--orange);border-radius:14px;padding:20px">
+      <div class="blocker-cat" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:8px">Integration</div>
+      <div class="blocker-title" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">MagicBricks Integration — Awaiting External Confirmation</div>
+      <div class="blocker-desc" style="font-size:12px;color:var(--muted);line-height:1.5">MagicBricks API integration pending since Nov 2025. Multiple emails sent to Prakash (MagicBricks). No confirmation received. Leads from this channel not being captured in CRM.</div>
+      <div class="blocker-type" style="margin-top:10px;font-size:11px;color:var(--orange);font-weight:500">⚠️ External Dependency</div>
+    </div>
+
+    <div class="blocker-card" style="background:var(--surface);border:1px solid rgba(232,69,69,0.3);border-left:4px solid var(--red);border-radius:14px;padding:20px">
+      <div class="blocker-cat" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:8px">Team</div>
+      <div class="blocker-title" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Telecalling Team — Not Fully Recruited</div>
+      <div class="blocker-desc" style="font-size:12px;color:var(--muted);line-height:1.5">Phase 2 required 2 CRM Executives + 2–3 BDMs. As of Feb 2026, recruitment still in progress. New team onboarding is a prerequisite before next ad campaign launch (per Sam's direction Feb 24, 2026).</div>
+      <div class="blocker-type" style="margin-top:10px;font-size:11px;color:var(--red);font-weight:500">⛔ Resource Gap</div>
+    </div>
+
+    <div class="blocker-card" style="background:var(--surface);border:1px solid rgba(232,122,69,0.3);border-left:4px solid var(--orange);border-radius:14px;padding:20px">
+      <div class="blocker-cat" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:8px">Content</div>
+      <div class="blocker-title" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">AI Video Voice Clone — Lip-Sync Accuracy Gap</div>
+      <div class="blocker-desc" style="font-size:12px;color:var(--muted);line-height:1.5">Image cloning near-perfect; Tanglish voice lip-sync at ~70% accuracy. Planned finalization by Feb 2026 delayed. AI video campaigns on hold until cloning quality reaches production standard.</div>
+      <div class="blocker-type" style="margin-top:10px;font-size:11px;color:var(--orange);font-weight:500">⚠️ Technical Delay</div>
+    </div>
+
+    <div class="blocker-card" style="background:var(--surface);border:1px solid rgba(74,143,212,0.3);border-left:4px solid var(--blue);border-radius:14px;padding:20px">
+      <div class="blocker-cat" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:8px">Website</div>
+      <div class="blocker-title" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">WordPress Renewal vs Migration Decision Delay</div>
+      <div class="blocker-desc" style="font-size:12px;color:var(--muted);line-height:1.5">Original WordPress site went down (May 2026). ₹15,000 renewal avoided by migrating to custom server. Downtime lasted ~1 week. New website rebuilt and live Jul 28. Blog performance issues persisted after migration.</div>
+      <div class="blocker-type" style="margin-top:10px;font-size:11px;color:var(--blue);font-weight:500">🔵 Delay</div>
+    </div>
+
+    <div class="blocker-card" style="background:var(--surface);border:1px solid rgba(232,69,69,0.3);border-left:4px solid var(--red);border-radius:14px;padding:20px">
+      <div class="blocker-cat" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:8px">Lead Quality</div>
+      <div class="blocker-title" style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Low Lead Response Rate — Most Not Picking Calls</div>
+      <div class="blocker-desc" style="font-size:12px;color:var(--muted);line-height:1.5">Majority of Facebook leads not answering calls. Some explicitly stated accidental ad touches. Manual nurturing incomplete due to CRM usage gaps. BANT framework implemented but not consistently applied by telecallers.</div>
+      <div class="blocker-type" style="margin-top:10px;font-size:11px;color:var(--red);font-weight:500">⛔ Client-Side Challenge</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SECTION: MILESTONE STATUS                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div style="margin-top:48px">
+  <div class="section-title">Milestones Status — Planned vs Actual</div>
+  <div style="overflow-x:auto">
+    <table class="milestone-table">
+      <thead>
+        <tr>
+          <th>Phase</th>
+          <th>Milestone</th>
+          <th>Planned</th>
+          <th>Actual</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Phase 1 -->
+        <tr class="phase-row"><td colspan="5">PHASE 1 — Revenue Activation & System Setup (Month 1–3) &nbsp;·&nbsp; Goal: Performance foundation</td></tr>
+        <tr><td>Ph 1</td><td>Group formed, FB/Google access granted</td><td>Month 1</td><td>Mar 13, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 1</td><td>Instagram & Analytics access setup</td><td>Month 1</td><td>Mar 21 – Apr 8, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 1</td><td>Zoho CRM access & setup</td><td>Month 1</td><td>Apr 7, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 1</td><td>Google Tag Manager + Analytics setup</td><td>Month 1</td><td>Apr 20, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 1</td><td>Google Ads account created & verified</td><td>Month 1–2</td><td>Apr 24 – Apr 29, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 1</td><td>Landing page (test) live at vercel</td><td>Month 2</td><td>Apr 25, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 1</td><td>Communication templates + buyer guides shared</td><td>Month 2</td><td>May 3–7, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 1</td><td>Landing page Figma design presented</td><td>Month 2</td><td>May 9, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 1</td><td>CRM staff training (basics)</td><td>Month 3</td><td>Aug 13, 2025 (delayed)</td><td><span class="ms delayed">⚠️ Delayed</span></td></tr>
+        <tr><td>Ph 1</td><td>Weekly review meetings established</td><td>Month 1–3</td><td>Ongoing (irregular)</td><td><span class="ms partial">🔵 Partial</span></td></tr>
+        <!-- Phase 2 -->
+        <tr class="phase-row"><td colspan="5">PHASE 2 — Brand Building, Market Visibility & Team Expansion (Month 4–6) &nbsp;·&nbsp; Goal: Brand + team</td></tr>
+        <tr><td>Ph 2</td><td>Google Ads campaigns launched (46 campaigns)</td><td>Month 4</td><td>Jun 6, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 2</td><td>Facebook campaigns launched</td><td>Month 4</td><td>Jun 9, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 2</td><td>Website vkvrealty.com restored & migrated</td><td>Month 4</td><td>Jun 2, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 2</td><td>Zoho CRM upgraded to Enterprise</td><td>Month 4–5</td><td>Jun 23, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 2</td><td>Full website redesign live</td><td>Month 5–6</td><td>Jul 28–29, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 2</td><td>CRM Pipeline #1 deployed (Lead capture, BANT, tasks)</td><td>Month 5</td><td>Jul 1, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 2</td><td>TNRERA compliance & RERA no. on ads</td><td>Month 5</td><td>Jul 7, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 2</td><td>Karun Garden 45-page deliverables doc</td><td>Month 5</td><td>Jul 21, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 2</td><td>25 WhatsApp niche posters completed</td><td>Month 6</td><td>Aug 9, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 2</td><td>Team recruitment (2 CRM Exec + 2-3 BDMs)</td><td>Month 4–6</td><td>Ongoing — incomplete</td><td><span class="ms pending">🔴 Pending</span></td></tr>
+        <tr><td>Ph 2</td><td>25–30% engagement rate increase</td><td>Month 6</td><td>Organic growth noted; paid paused</td><td><span class="ms partial">🔵 Partial</span></td></tr>
+        <!-- Phase 3 -->
+        <tr class="phase-row"><td colspan="5">PHASE 3 — Authority & Influence Building (Month 7–9) &nbsp;·&nbsp; Goal: Market leadership</td></tr>
+        <tr><td>Ph 3</td><td>SEO Bot activated (3-month free sub)</td><td>Month 7</td><td>Oct 22, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 3</td><td>72 blogs published (auto + reviewed)</td><td>Month 7–9</td><td>Oct–Feb 2026</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 3</td><td>IDAM CRM migration + SellBot complete</td><td>Month 8</td><td>Nov 18, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 3</td><td>102 festival posters completed & scheduled</td><td>Month 9</td><td>Dec 5–11, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 3</td><td>Lollipop boards designed & approved</td><td>Month 8</td><td>Nov 22, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 3</td><td>Phase 1 Progress Report delivered</td><td>Month 9</td><td>Nov 27, 2025</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 3</td><td>Q4 Marketing Performance Report</td><td>Month 9</td><td>Jan 21, 2026</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 3</td><td>Client testimonial video series (3–5)</td><td>Month 7–9</td><td>Not started</td><td><span class="ms pending">🔴 Pending</span></td></tr>
+        <tr><td>Ph 3</td><td>Influencer / PR collaborations (2 target)</td><td>Month 7–9</td><td>Not executed</td><td><span class="ms pending">🔴 Pending</span></td></tr>
+        <tr><td>Ph 3</td><td>Referral + ambassador program launched</td><td>Month 8</td><td>Not started</td><td><span class="ms pending">🔴 Pending</span></td></tr>
+        <tr><td>Ph 3</td><td>40% organic traffic increase target</td><td>Month 9</td><td>Growth confirmed; % unquantified</td><td><span class="ms partial">🔵 Partial</span></td></tr>
+        <!-- Phase 4 -->
+        <tr class="phase-row"><td colspan="5">PHASE 4 — Automation, Scale & Sustainability (Month 10–12) &nbsp;·&nbsp; Goal: Full systemisation</td></tr>
+        <tr><td>Ph 4</td><td>All 5 niche campaigns completed (KG + SVN)</td><td>Month 10–11</td><td>Feb 12, 2026</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 4</td><td>Comparison charts, PPTs, brochures all done</td><td>Month 10</td><td>Dec 2025 – Jan 2026</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 4</td><td>CRM lead reports + source count dashboards</td><td>Month 10</td><td>Feb 2, 2026</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 4</td><td>Competitor intelligence report</td><td>Month 10</td><td>Feb 9, 2026</td><td><span class="ms done">✅ Done</span></td></tr>
+        <tr><td>Ph 4</td><td>20 AI brand videos (5 completed)</td><td>Month 11</td><td>5 done; 15 in progress</td><td><span class="ms partial">🔵 Partial</span></td></tr>
+        <tr><td>Ph 4</td><td>80% follow-up automation via WhatsApp/email</td><td>Month 12</td><td>Approx 40% — issues ongoing</td><td><span class="ms partial">🔵 Partial</span></td></tr>
+        <tr><td>Ph 4</td><td>SOP documentation — all departments</td><td>Month 12</td><td>Not finalized</td><td><span class="ms pending">🔴 Pending</span></td></tr>
+        <tr><td>Ph 4</td><td>3-year expansion roadmap approved</td><td>Month 12</td><td>Not started</td><td><span class="ms pending">🔴 Pending</span></td></tr>
+        <tr><td>Ph 4</td><td>MagicBricks CRM integration</td><td>Month 10</td><td>Pending external confirmation</td><td><span class="ms pending">🔴 Pending</span></td></tr>
+        <tr><td>Ph 4</td><td>SEO Bot subscription renewal</td><td>Month 12</td><td>Proposal shared; awaiting approval</td><td><span class="ms pending">🔴 Pending</span></td></tr>
+        <tr><td>Ph 4</td><td>All marketing activities — current hold</td><td>Ongoing</td><td>Paused Feb 24, 2026</td><td><span class="ms hold">⏸️ On Hold</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  SECTION: PROCESS CHANGES REQUIRED                     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div style="margin-top:48px;margin-bottom:60px">
+  <div class="section-title">Process Changes Required — Marketing Side</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px">
+
+    <div class="change-card">
+      <div class="change-num">01</div>
+      <div class="change-title">Shift from Image-Only to AI Video Campaigns</div>
+      <div class="change-desc">Per proposals, all future campaigns must lead with AI video creatives (not static images). 20 AI videos in production targeting all 5 niches per project.</div>
+      <div class="change-impact">
+        <span class="impact-label">Impact:</span> Higher engagement rates, better reach on Facebook & Instagram Reels. AI clone enables content at scale without repeated shoots.
+      </div>
+      <div class="change-source">Proposal P1 · Phase 2 / Sam's direction Feb 2026</div>
+    </div>
+
+    <div class="change-card">
+      <div class="change-num">02</div>
+      <div class="change-title">Telecalling Team Must Be In Place Before Campaign Restart</div>
+      <div class="change-desc">New campaigns will only launch after new telecallers are onboarded and trained. Sam will personally train Sameera on script. BANT workflow must be fully operational before volume increases.</div>
+      <div class="change-impact">
+        <span class="impact-label">Impact:</span> Prevents repeat of previous cycle — leads generated but not followed up. Ensures conversion team is ready before spend is committed.
+      </div>
+      <div class="change-source">Sam's direction · Feb 24, 2026</div>
+    </div>
+
+    <div class="change-card">
+      <div class="change-num">03</div>
+      <div class="change-title">Auto-Recharge / Budget Pre-commitment for Ad Accounts</div>
+      <div class="change-desc">Facebook ad funds exhausted 6+ times, stopping campaigns mid-funnel. A pre-committed monthly ad budget with auto-recharge (or a scheduled top-up calendar) must be implemented.</div>
+      <div class="change-impact">
+        <span class="impact-label">Impact:</span> Each fund depletion resets the algorithm's learning phase (2 weeks). Continuous spend is critical for funnel stability and lower CPL.
+      </div>
+      <div class="change-source">Proposal P2 · Paid Ads Management</div>
+    </div>
+
+    <div class="change-card">
+      <div class="change-num">04</div>
+      <div class="change-title">Structured Blog Approval Workflow Before Publishing</div>
+      <div class="change-desc">72 blogs were auto-published without client review. Going forward: all blogs must go through the SEOBot "Pending Review" tab. Prathesh to approve before publication. Sam must be CC'd.</div>
+      <div class="change-impact">
+        <span class="impact-label">Impact:</span> Prevents off-brand or inaccurate content. Ensures legal compliance (RERA). Maintains brand voice consistency across 100+ scheduled articles.
+      </div>
+      <div class="change-source">Sam's instruction · Oct 30, 2025</div>
+    </div>
+
+    <div class="change-card">
+      <div class="change-num">05</div>
+      <div class="change-title">Nurturing Content Month — Pause Paid, Push Organic</div>
+      <div class="change-desc">Next month (March 2026) is designated as a nurturing focus period. Organic posts, WhatsApp follow-up sequences, and educational content will replace paid campaigns temporarily.</div>
+      <div class="change-impact">
+        <span class="impact-label">Impact:</span> Allows warm leads in the funnel to convert without additional spend. Builds brand trust and reduces CPL in the next paid cycle. Aligns with 6-month organic plan (₹1–1.5L total paid budget target).
+      </div>
+      <div class="change-source">Sam's update · Nov 21, 2025</div>
+    </div>
+
+    <div class="change-card">
+      <div class="change-num">06</div>
+      <div class="change-title">CRM as Single Source of Truth — No Manual Excel Tracking</div>
+      <div class="change-desc">Team reverted to Excel during CRM migration period. Policy: all leads must be entered and managed only through CRM. Manual entry only as a temporary fallback when sync is broken (with immediate escalation).</div>
+      <div class="change-impact">
+        <span class="impact-label">Impact:</span> Eliminates data duplication and reporting gaps. Enables automated follow-up and accurate analytics. Required for IDAM scalability framework.
+      </div>
+      <div class="change-source">Proposal P2 · CRM Integration · Ravi directive</div>
+    </div>
+
+    <div class="change-card">
+      <div class="change-num">07</div>
+      <div class="change-title">Questionnaire-Based Lead Forms (vs Open Instant Forms)</div>
+      <div class="change-desc">Shift from open instant signup forms to questionnaire-based forms. Already implemented for Karun Garden (Dec 11, 2025). Reduces junk leads and improves quality per Proposal P2's targeting optimization guidance.</div>
+      <div class="change-impact">
+        <span class="impact-label">Impact:</span> Higher lead quality, fewer accidental touches. Better BANT data collected at source. Lower cost per qualified lead over time.
+      </div>
+      <div class="change-source">Proposal P2 · Campaign Targeting · Shahin implementation</div>
+    </div>
+
+    <div class="change-card">
+      <div class="change-num">08</div>
+      <div class="change-title">Seasonal Campaign Strategy — Christmas, New Year, Pongal Offers</div>
+      <div class="change-desc">Strategic seasonal offers to be designed for Q1 2026 festivals. Sam to finalize offers, get Prathesh's approval, then design team executes all content. Targets aggressive lead gen during high-intent buying periods.</div>
+      <div class="change-impact">
+        <span class="impact-label">Impact:</span> Seasonal urgency increases click-through rates by 20–40% on average in real estate. Creates natural campaign milestones and PR moments for the brand.
+      </div>
+      <div class="change-source">Sam's update · Nov 21, 2025</div>
+    </div>
+
+    <div class="change-card">
+      <div class="change-num">09</div>
+      <div class="change-title">Colour Contrast Compliance Across All Brand Assets</div>
+      <div class="change-desc">All new creatives must pass colour contrast (WCAG) and colour-blindness tests before production. Tools: whocanuse.com, colourcontrast.cc. Photoshop required for exact colour correction. Karun Garden logo rework first priority.</div>
+      <div class="change-impact">
+        <span class="impact-label">Impact:</span> Improves accessibility and ad quality scores. Prevents brand inconsistency. Aligns with professional brand standards for IDAM scalability.
+      </div>
+      <div class="change-source">Ravi training session · Nov 21, 2025</div>
+    </div>
+
+    <div class="change-card">
+      <div class="change-num">10</div>
+      <div class="change-title">All Leads Must Flow Through IDAM CRM (Not Zoho VKV)</div>
+      <div class="change-desc">As per Ravi's Sep 2025 direction, VKV and IDAM leads are being unified under a single IDAM CRM module. VKV Zoho CRM being sunset. Migration already complete (Nov 18, 2025). All future flows must use IDAM CRM exclusively.</div>
+      <div class="change-impact">
+        <span class="impact-label">Impact:</span> Cost efficiency (avoids dual subscriptions). Single management system for both brands. Enables IDAM multi-project scalability as designed in both proposals.
+      </div>
+      <div class="change-source">Proposal P1 · IDAM Migration · Sep–Nov 2025</div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  /* Doc list */
+  .doc-list { display:flex; flex-direction:column; gap:0; }
+  .doc-item { display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--border); }
+  .doc-item:last-child { border-bottom:none; }
+  .doc-icon { font-size:14px; flex-shrink:0; margin-top:1px; }
+  .doc-name { font-size:12.5px; font-weight:500; color:var(--text); line-height:1.3; }
+  .doc-meta { font-size:11px; color:var(--muted); margin-top:2px; line-height:1.3; }
+
+  /* Milestone table */
+  .milestone-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .milestone-table th {
+    background:var(--surface2); color:var(--muted);
+    text-transform:uppercase; letter-spacing:1px; font-size:10px;
+    padding:12px 14px; text-align:left; border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  .milestone-table td { padding:10px 14px; border-bottom:1px solid rgba(200,151,90,0.07); color:var(--text); vertical-align:middle; }
+  .milestone-table tr:hover td { background:rgba(200,151,90,0.04); }
+  .phase-row td {
+    background:var(--surface2); color:var(--gold);
+    font-size:11px; font-weight:700; letter-spacing:0.5px;
+    padding:10px 14px; text-transform:uppercase;
+  }
+  .ms { display:inline-block; padding:3px 10px; border-radius:100px; font-size:10px; font-weight:700; letter-spacing:0.5px; white-space:nowrap; }
+  .ms.done { background:rgba(76,175,125,0.15); color:var(--green); }
+  .ms.pending { background:rgba(232,69,69,0.15); color:var(--red); }
+  .ms.delayed { background:rgba(232,122,69,0.15); color:var(--orange); }
+  .ms.partial { background:rgba(74,143,212,0.15); color:var(--blue); }
+  .ms.hold { background:rgba(139,111,212,0.15); color:var(--purple); }
+
+  /* Process change cards */
+  .change-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-top:3px solid var(--gold);
+    border-radius:14px;
+    padding:22px;
+    transition:transform 0.2s, box-shadow 0.2s;
+  }
+  .change-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.25); }
+  .change-num { font-family:'DM Mono',monospace; font-size:11px; color:var(--gold); font-weight:500; letter-spacing:1px; margin-bottom:8px; }
+  .change-title { font-size:14px; font-weight:700; color:var(--text); margin-bottom:10px; line-height:1.4; }
+  .change-desc { font-size:12.5px; color:var(--muted); line-height:1.55; margin-bottom:12px; }
+  .change-impact { background:rgba(200,151,90,0.07); border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:12px; color:var(--text); line-height:1.5; }
+  .impact-label { color:var(--gold); font-weight:600; }
+  .change-source { font-size:10.5px; color:var(--muted); font-family:'DM Mono',monospace; }
+</style>
+
+</div><!-- /wrapper -->
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  let activeFilter = null;
+
+  function filterAll(btn) {
+    activeFilter = null;
+    document.querySel
